@@ -86,6 +86,23 @@ class CpuTest {
         assertEquals(0x0000, cpu.pc)
     }
 
+    @Test
+    fun cpuFetchesInstructionsFromLoadedCartridge() {
+        val image = ByteArray(0x8000)
+        image[0] = 0x3E
+        image[1] = 0x2A
+        image[0x147] = 0x00
+        image[0x148] = 0x00
+        val memory = Memory()
+        memory.loadCartridge(image)
+        val cpu = Cpu(memory)
+
+        cpu.step()
+
+        assertEquals(0x2A, cpu.a)
+        assertEquals(2, cpu.pc)
+    }
+
     @Test(expected = UnsupportedOperationException::class)
     fun unsupportedOpcodesFailExplicitly() {
         val memory = Memory()
