@@ -1,7 +1,11 @@
 # Game Boy Emulator starter
 
 A beginner-friendly Android starter project for building a Game Boy emulator in Kotlin.
-The first component is a simple 64 KB memory bus with echo RAM and unusable-area behavior.
+It currently includes a simple 64 KB memory bus and an early LR35902 CPU instruction subset.
+
+The CPU supports NOP, 8-bit and 16-bit loads, loads through BC/DE/HL, HL auto-increment and
+decrement, 8-bit and 16-bit increment/decrement, and basic ADD/SUB operations. Unsupported
+opcodes throw an exception instead of silently behaving as no-ops.
 
 ## Open and run
 
