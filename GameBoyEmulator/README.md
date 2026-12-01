@@ -9,23 +9,23 @@ decrement, 8-bit and 16-bit increment/decrement, and basic ADD/SUB operations. U
 opcodes throw an exception instead of silently behaving as no-ops.
 
 The cartridge loader currently accepts 32 KiB ROM-only images (cartridge type `0x00`) and rejects
-unsupported mappers or ROM sizes. The Android app does not have a ROM picker yet.
+unsupported mappers or ROM sizes. The Android app does not yet load game ROMs.
 
 The PPU can render a 160-by-144 Game Boy background from tile data, the background tile map, scroll
-registers, and the grayscale background palette. It does not yet emulate PPU timing, window layers,
-sprites, interrupts, or display ROM frames in the Android app.
+registers, and the grayscale background palette. The Android app displays a built-in PPU graphics
+test on launch; it does not yet load or run game ROMs. PPU timing, window layers, sprites, and
+interrupts are also not implemented.
 
 ## Open and run
 
 Open this folder in Android Studio, let Gradle sync, then run the `app` configuration on an
-Android emulator or connected phone.
+Android emulator or connected phone. The app opens the built-in graphics test screen.
 
-To run the memory unit tests from PowerShell:
+To run the memory and graphics unit tests from PowerShell:
 
 ```powershell
 .\gradlew.bat test
 ```
 
-The Android app is currently a placeholder screen. The memory implementation also treats
-cartridge, video, and hardware-register regions as ordinary storage for now; implement those
-as dedicated components as the emulator grows. No game ROMs are included.
+No game ROMs are included. Current memory mapping treats video and hardware-register regions as
+ordinary storage; those still need dedicated hardware behavior for a playable emulator.
