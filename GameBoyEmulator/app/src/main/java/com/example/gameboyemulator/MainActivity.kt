@@ -2,9 +2,13 @@ package com.example.gameboyemulator
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.example.gameboyemulator.core.Memory
 import com.example.gameboyemulator.core.Ppu
@@ -16,37 +20,136 @@ class MainActivity : Activity() {
         val memory = createGraphicsDemoMemory()
         val display = PpuDisplayView(this).apply {
             displayFrame(Ppu(memory).renderFrame())
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(24, 28, 36))
-            setPadding(dp(20), dp(28), dp(20), dp(20))
-            addView(TextView(this@MainActivity).apply {
-                text = "Game Boy Emulator"
-                textSize = 24f
-                setTextColor(Color.WHITE)
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "Graphics test - no game ROM is running"
-                textSize = 14f
-                setTextColor(Color.LTGRAY)
-                setPadding(0, dp(8), 0, dp(16))
-            })
-            addView(display, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            ))
-            addView(TextView(this@MainActivity).apply {
-                text = "This screen displays a built-in tile pattern through the PPU. " +
-                    "Game ROM loading and gameplay are not implemented yet."
-                textSize = 14f
-                setTextColor(Color.LTGRAY)
-                setPadding(0, dp(16), 0, 0)
-            })
+            contentDescription = "Built-in Game Boy graphics test pattern"
+            background = roundedBackground(COLOR_DISPLAY, 14)
+            clipToOutline = true
         }
 
-        setContentView(content)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(24), dp(24), dp(32))
+            setBackgroundColor(COLOR_BACKGROUND)
+        }
+
+        val brand = TextView(this).apply {
+            text = "GB"
+            textSize = 16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setTextColor(COLOR_BRAND_TEXT)
+            background = roundedBackground(COLOR_BRAND, 16)
+        }
+        content.addView(brand, LinearLayout.LayoutParams(dp(48), dp(48)))
+
+        content.addView(
+            label("GAME BOY", 12f, COLOR_SECONDARY, bold = true).apply {
+                letterSpacing = 0.12f
+                gravity = Gravity.CENTER
+            },
+            spaced(matchWidth(), top = 18)
+        )
+        content.addView(
+            label("Graphics preview", 30f, COLOR_TEXT, bold = true).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(0f, 1.04f)
+            },
+            spaced(matchWidth(), top = 8)
+        )
+        content.addView(
+            label("A first look at the Game Boy picture processor.", 15f, COLOR_SECONDARY)
+                .apply {
+                    gravity = Gravity.CENTER
+                    setLineSpacing(dp(3).toFloat(), 1f)
+                },
+            spaced(matchWidth(), top = 8, bottom = 24)
+        )
+
+        val previewCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = roundedBackground(COLOR_SURFACE, 24, COLOR_BORDER)
+        }
+        val previewHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        previewHeader.addView(
+            label("DISPLAY", 12f, COLOR_SECONDARY, bold = true).apply {
+                letterSpacing = 0.08f
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        previewHeader.addView(
+            label("160 × 144", 12f, COLOR_BRAND_TEXT, bold = true).apply {
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                background = roundedBackground(COLOR_BRAND, 20)
+            }
+        )
+        previewCard.addView(previewHeader, matchWidth())
+
+        val frameWidth = minOf(
+            resources.displayMetrics.widthPixels - dp(80),
+            dp(MAX_PREVIEW_WIDTH_DP)
+        )
+        val frameHeight = frameWidth * Ppu.FRAME_HEIGHT / Ppu.FRAME_WIDTH
+        previewCard.addView(
+            display,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                frameHeight
+            ).apply {
+                topMargin = dp(14)
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+        )
+        content.addView(previewCard, matchWidth())
+
+        val infoCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = roundedBackground(COLOR_INFO_SURFACE, 20)
+        }
+        val infoIcon = TextView(this).apply {
+            text = "i"
+            textSize = 15f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setTextColor(COLOR_BRAND_TEXT)
+            background = roundedBackground(COLOR_BRAND, 20)
+        }
+        infoCard.addView(infoIcon, LinearLayout.LayoutParams(dp(30), dp(30)))
+        val infoText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        infoText.addView(label("Built-in test pattern", 14f, COLOR_TEXT, bold = true))
+        infoText.addView(
+            label(
+                "ROM loading and gameplay aren’t available yet.",
+                13f,
+                COLOR_SECONDARY
+            ).apply {
+                setLineSpacing(dp(2).toFloat(), 1f)
+            },
+            spaced(matchWidth(), top = 3)
+        )
+        infoCard.addView(
+            infoText,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        content.addView(infoCard, spaced(matchWidth(), top = 16))
+
+        val page = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(COLOR_BACKGROUND)
+            addView(content, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        setContentView(page)
     }
 
     private fun createGraphicsDemoMemory(): Memory {
@@ -82,7 +185,57 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    private fun label(
+        textValue: String,
+        sizeSp: Float,
+        color: Int,
+        bold: Boolean = false
+    ): TextView = TextView(this).apply {
+        text = textValue
+        textSize = sizeSp
+        setTextColor(color)
+        if (bold) {
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+    }
+
+    private fun roundedBackground(
+        color: Int,
+        radiusDp: Int,
+        strokeColor: Int? = null
+    ): GradientDrawable = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radiusDp).toFloat()
+        if (strokeColor != null) {
+            setStroke(dp(1), strokeColor)
+        }
+    }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun spaced(
+        params: LinearLayout.LayoutParams,
+        top: Int = 0,
+        bottom: Int = 0
+    ) = params.apply {
+        topMargin = dp(top)
+        bottomMargin = dp(bottom)
+    }
+
     private companion object {
+        const val MAX_PREVIEW_WIDTH_DP = 480
+        val COLOR_BACKGROUND = Color.rgb(248, 249, 250)
+        val COLOR_SURFACE = Color.WHITE
+        val COLOR_INFO_SURFACE = Color.rgb(241, 245, 249)
+        val COLOR_BORDER = Color.rgb(232, 234, 237)
+        val COLOR_TEXT = Color.rgb(32, 33, 36)
+        val COLOR_SECONDARY = Color.rgb(95, 99, 104)
+        val COLOR_BRAND = Color.rgb(232, 240, 232)
+        val COLOR_BRAND_TEXT = Color.rgb(43, 82, 52)
+        val COLOR_DISPLAY = Color.rgb(220, 232, 220)
         const val LCD_CONTROL_REGISTER = 0xFF40
         const val BACKGROUND_PALETTE_REGISTER = 0xFF47
         const val LCD_ENABLED = 0x80

@@ -30,7 +30,7 @@ class PpuDisplayView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawColor(Color.rgb(24, 28, 36))
+        canvas.drawColor(Color.rgb(220, 232, 220))
         val bitmap = frameBitmap ?: return
         if (width == 0 || height == 0) return
 
